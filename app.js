@@ -6,10 +6,13 @@ dotenv.config();
 const stripe = new Stripe(process.env.STRIPE_SECRET);
 
 const app = express();
-const port = 5000;
-const YOUR_DOMAIN = "http://localhost:5173";
+const port = process.env.PORT || 5000;
+const YOUR_DOMAIN = process.env.FRONTEND_URL;
 
-app.use(cors());
+app.use(cors({ origin: YOUR_DOMAIN, methods: ["GET", "POST"] }));
+app.use(helmet());
+app.use(morgan("tiny"));
+
 app.use(express.json());
 app.use(express.static("public"));
 
@@ -69,6 +72,13 @@ app.get("/verify-session/:id", async (req, res) => {
   } catch (error) {
     res.status(400).json({ success: false });
   }
+});
+
+
+// Error Handling
+app.use((err, req, res, next) => {
+  console.error("Unhandled Error:", err);
+  res.status(500).json({ error: "Internal Server Error" });
 });
 
 // Listen Route
